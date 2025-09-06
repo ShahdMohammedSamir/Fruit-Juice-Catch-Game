@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juice Cups Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #6ab7ff, #1a73e8);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: #fff;
+        }
+        
+        .game-info {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-box {
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .juice-cup {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            border-radius: 5px 5px 20px 20px;
+            transition: transform 0.2s;
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .juice-cup::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 25px;
+            width: 30px;
+            height: 20px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .juice-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, #ff5252, #ff7b7b);
+            border-radius: 0 0 20px 20px;
+            transition: height 0.5s;
+        }
+        
+        .fruit {
+            position: absolute;
+            font-size: 2rem;
+            top: -50px;
+            animation: fall linear forwards;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(450px) rotate(360deg);
+            }
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            background: #ff6d00;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            background: #ff852d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .instructions h2 {
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .instructions ul {
+            list-style-position: inside;
+            padding-left: 10px;
+        }
+        
+        .instructions li {
+            margin: 8px 0;
+            font-size: 1rem;
+        }
+        
+        .game-over {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .game-over-content {
+            background: linear-gradient(to bottom, #ff7b7b, #ff5252);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .game-over-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-over-content p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+        }
+        
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            gap: 20px;
+        }
+        
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-controls {
+                display: flex;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .game-area {
+                height: 350px;
+            }
+            
+            .info-value {
+                font-size: 1.5rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Juice Cups Game</h1>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <div class="info-label">Score</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Level</div>
+                <div class="info-value" id="level">1</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Lives</div>
+                <div class="info-value" id="lives">3</div>
+            </div>
+        </div>
+        
+        <div class="game-area" id="game-area">
+            <div class="juice-cup" id="juice-cup">
+                <div class="juice-fill" id="juice-fill" style="height: 0%"></div>
+            </div>
+            <!-- Fruits will be generated here -->
+        </div>
+        
+        <div class="mobile-controls">
+            <div class="control-btn" id="left-btn">←</div>
+            <div class="control-btn" id="right-btn">→</div>
+        </div>
+        
+        <div class="controls">
+            <button id="left-btn-lg">Move Left</button>
+            <button id="start-btn">Start Game</button>
+            <button id="right-btn-lg">Move Right</button>
+        </div>
+        
+        <div class="instructions">
+            <h2>How to Play</h2>
+            <ul>
+                <li>Use the Left and Right buttons to move the juice cup</li>
+                <li>Catch falling fruits to fill your juice cup</li>
+                <li>Each fruit caught increases your score and juice level</li>
+                <li>Missing fruits decreases your lives</li>
+                <li>Fill the cup completely to advance to the next level</li>
+                <li>Game ends when you run out of lives</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="game-over" id="game-over">
+        <div class="game-over-content">
+            <h2>Game Over</h2>
+            <p>Your Score: <span id="final-score">0</span></p>
+            <p>Level Reached: <span id="final-level">1</span></p>
+            <button id="play-again-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game elements
+            const gameArea = document.getElementById('game-area');
+            const juiceCup = document.getElementById('juice-cup');
+            const juiceFill = document.getElementById('juice-fill');
+            const scoreElement = document.getElementById('score');
+            const levelElement = document.getElementById('level');
+            const livesElement = document.getElementById('lives');
+            const leftBtn = document.getElementById('left-btn');
+            const rightBtn = document.getElementById('right-btn');
+            const leftBtnLg = document.getElementById('left-btn-lg');
+            const rightBtnLg = document.getElementById('right-btn-lg');
+            const startBtn = document.getElementById('start-btn');
+            const gameOverScreen = document.getElementById('game-over');
+            const finalScore = document.getElementById('final-score');
+            const finalLevel = document.getElementById('final-level');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            
+            // Game state
+            let score = 0;
+            let level = 1;
+            let lives = 3;
+            let juiceLevel = 0;
+            let gameActive = false;
+            let cupPosition = 50; // percentage
+            let fruitInterval;
+            let moveInterval;
+            let moveDirection = 0;
+            
+            // Fruit emojis
+            const fruits = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍉', '🍌', '🍒'];
+            
+            // Initialize game
+            function initGame() {
+                score = 0;
+                level = 1;
+                lives = 3;
+                juiceLevel = 0;
+                cupPosition = 50;
+                
+                updateUI();
+                
+                // Clear any existing fruits
+                const fruits = document.querySelectorAll('.fruit');
+                fruits.forEach(fruit => fruit.remove());
+                
+                // Reset cup position
+                juiceCup.style.left = `${cupPosition}%`;
+                
+                // Reset juice fill
+                juiceFill.style.height = '0%';
+                
+                gameOverScreen.style.display = 'none';
+            }
+            
+            // Update UI elements
+            function updateUI() {
+                scoreElement.textContent = score;
+                levelElement.textContent = level;
+                livesElement.textContent = lives;
+            }
+            
+            // Move the cup
+            function moveCup() {
+                if (!gameActive) return;
+                
+                cupPosition += moveDirection * 2;
+                
+                // Keep cup within game area
+                if (cupPosition < 5) cupPosition = 5;
+                if (cupPosition > 95) cupPosition = 95;
+                
+                juiceCup.style.left = `${cupPosition}%`;
+            }
+            
+            // Create a falling fruit
+            function createFruit() {
+                if (!gameActive) return;
+                
+                const fruit = document.createElement('div');
+                fruit.classList.add('fruit');
+                
+                // Random fruit
+                const randomFruit = fruits[Math.floor(Math.random() * fruits.length)];
+                fruit.textContent = randomFruit;
+                
+                // Random horizontal position
+                const leftPos = Math.random() * 90 + 5;
+                fruit.style.left = `${leftPos}%`;
+                
+                // Random fall speed based on level
+                const fallSpeed = Math.max(3, 10 - level) + Math.random() * 2;
+                fruit.style.animationDuration = `${fallSpeed}s`;
+                
+                gameArea.appendChild(fruit);
+                
+                // Remove fruit when it reaches the bottom
+                setTimeout(() => {
+                    if (fruit.parentNode) {
+                        fruit.remove();
+                        
+                        // Check if fruit was missed
+                        if (gameActive) {
+                            decreaseLives();
+                        }
+                    }
+                }, fallSpeed * 1000);
+            }
+            
+            // Check for collision between fruit and cup
+            function checkCollision(fruit) {
+                const fruitRect = fruit.getBoundingClientRect();
+                const cupRect = juiceCup.getBoundingClientRect();
+                
+                return (
+                    fruitRect.left < cupRect.right &&
+                    fruitRect.right > cupRect.left &&
+                    fruitRect.bottom > cupRect.top &&
+                    fruitRect.top < cupRect.bottom
+                );
+            }
+            
+            // Increase score and juice level
+            function catchFruit() {
+                score += level * 10;
+                juiceLevel += 10;
+                
+                if (juiceLevel >= 100) {
+                    levelUp();
+                }
+                
+                juiceFill.style.height = `${juiceLevel}%`;
+                
+                // Change juice color based on level
+                const hue = (level * 30) % 360;
+                juiceFill.style.background = `linear-gradient(to top, hsl(${hue}, 100%, 50%), hsl(${hue}, 100%, 70%))`;
+                
+                updateUI();
+            }
+            
+            // Decrease lives
+            function decreaseLives() {
+                lives--;
+                updateUI();
+                
+                if (lives <= 0) {
+                    endGame();
+                }
+            }
+            
+            // Level up
+            function levelUp() {
+                level++;
+                juiceLevel = 0;
+                
+                // Increase difficulty
+                clearInterval(fruitInterval);
+                startFruitInterval();
+                
+                updateUI();
+            }
+            
+            // End the game
+            function endGame() {
+                gameActive = false;
+                clearInterval(fruitInterval);
+                clearInterval(moveInterval);
+                
+                finalScore.textContent = score;
+                finalLevel.textContent = level;
+                gameOverScreen.style.display = 'flex';
+            }
+            
+            // Start fruit interval based on level
+            function startFruitInterval() {
+                const interval = Math.max(500, 1500 - level * 100);
+                fruitInterval = setInterval(createFruit, interval);
+            }
+            
+            // Start the game
+            function startGame() {
+                if (gameActive) return;
+                
+                gameActive = true;
+                startFruitInterval();
+                
+                // Check for collisions
+                const collisionCheck = setInterval(() => {
+                    if (!gameActive) {
+                        clearInterval(collisionCheck);
+                        return;
+                    }
+                    
+                    const fruits = document.querySelectorAll('.fruit');
+                    fruits.forEach(fruit => {
+                        if (checkCollision(fruit)) {
+                            fruit.remove();
+                            catchFruit();
+                        }
+                    });
+                }, 100);
+            }
+            
+            // Event listeners for buttons
+            leftBtn.addEventListener('mousedown', () => {
+                moveDirection = -1;
+            });
+            
+            leftBtn.addEventListener('mouseup', () => {
+                moveDirection = 0;
+            });
+            
+            leftBtn.addEventListener('touchstart', () => {
+                moveDirection = -1;
+            });
+            
+            leftBtn.addEventListener('touchend', () => {
+                moveDirection = 0;
+            });
+            
+            rightBtn.addEventListener('mousedown', () => {
+                moveDirection = 1;
+            });
+            
+            rightBtn.addEventListener('mouseup', () => {
+                moveDirection = 0;
+            });
+            
+            rightBtn.addEventListener('touchstart', () => {
+                moveDirection = 1;
+            });
+            
+            rightBtn.addEventListener('touchend', () => {
+                moveDirection = 0;
+            });
+            
+            leftBtnLg.addEventListener('mousedown', () => {
+                moveDirection = -1;
+            });
+            
+            leftBtnLg.addEventListener('mouseup', () => {
+                moveDirection = 0;
+            });
+            
+            rightBtnLg.addEventListener('mousedown', () => {
+                moveDirection = 1;
+            });
+            
+            rightBtnLg.addEventListener('mouseup', () => {
+                moveDirection = 0;
+            });
+            
+            startBtn.addEventListener('click', () => {
+                startGame();
+            });
+            
+            playAgainBtn.addEventListener('click', () => {
+                initGame();
+            });
+            
+            // Keyboard controls
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    moveDirection = -1;
+                } else if (e.key === 'ArrowRight') {
+                    moveDirection = 1;
+                } else if (e.key === ' ' && !gameActive) {
+                    startGame();
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    moveDirection = 0;
+                }
+            });
+            
+            // Initialize movement interval
+            moveInterval = setInterval(moveCup, 20);
+            
+            // Initialize the game
+            initGame();
+        });
+    </script>
+</body>
+</html>
